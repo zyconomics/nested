@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NestEgg</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0b;
+            --card: #141416;
+            --card-hover: #1a1a1d;
+            --border: #232326;
+            --text: #f0f0f0;
+            --muted: #71717a;
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.1);
+            --green: #22c55e;
+            --green-soft: rgba(34, 197, 94, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Landing Page */
+        .landing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .landing-hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 60px 24px;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .landing .logo {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 48px;
+        }
+
+        .landing-hero h1 {
+            font-size: clamp(28px, 5vw, 38px);
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            line-height: 1.25;
+            margin-bottom: 24px;
+        }
+
+        .landing-hero p {
+            font-size: 16px;
+            color: var(--muted);
+            margin-bottom: 36px;
+            line-height: 1.7;
+        }
+
+        .cta-btn {
+            background: var(--text);
+            color: var(--bg);
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .cta-btn:hover {
+            opacity: 0.85;
+        }
+
+        .landing-note {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* App styles */
+        .app {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        .app.active { display: block; }
+        .landing.hidden { display: none; }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .app-logo {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+        }
+
+        .back-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            color: var(--text);
+            border-color: #444;
+        }
+
+        /* Progress */
+        .progress {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 48px;
+        }
+
+        .progress-dot {
+            height: 4px;
+            flex: 1;
+            background: var(--border);
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.active { background: var(--accent); }
+        .progress-dot.done { background: var(--green); }
+
+        /* Questions */
+        .question {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .question p {
+            color: var(--muted);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px 20px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: var(--card-hover);
+            border-color: #333;
+        }
+
+        .option.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .option-text { flex: 1; }
+
+        .option-title {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .option-desc {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .option-check {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .option.selected .option-check {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+
+        .options.multi .option.selected {
+            border-color: var(--green);
+            background: var(--green-soft);
+        }
+
+        .options.multi .option.selected .option-check {
+            border-color: var(--green);
+            background: var(--green);
+        }
+
+        /* Input fields */
+        .input-group { margin-bottom: 24px; }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-field label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .input-field input,
+        .input-field select {
+            padding: 14px 16px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field input:focus,
+        .input-field select:focus {
+            border-color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover { opacity: 0.9; }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            color: var(--text);
+            border-color: #444;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            margin-top: 32px;
+        }
+
+        /* Results */
+        .results-header { margin-bottom: 24px; }
+
+        .results-header h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .results-summary {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .results-summary span { color: var(--text); }
+
+        .listings {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .listing {
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .listing:hover { border-color: #333; }
+
+        .listing-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .listing-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .listing-title a {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .listing-title a:hover { color: var(--accent); }
+
+        .listing-score {
+            text-align: right;
+            cursor: help;
+            position: relative;
+        }
+
+        .score-number {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .score-number.excellent { background: var(--green-soft); color: var(--green); }
+        .score-number.great { background: var(--accent-soft); color: var(--accent); }
+
+        .score-label {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .listing-score:hover .score-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .score-tooltip {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 280px;
+            background: #1c1c1f;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            transition: all 0.2s ease;
+            z-index: 100;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            text-align: left;
+        }
+
+        .score-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            right: 20px;
+            width: 10px;
+            height: 10px;
+            background: #1c1c1f;
+            border-left: 1px solid var(--border);
+            border-top: 1px solid var(--border);
+            transform: rotate(45deg);
+        }
+
+        .tooltip-header {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tooltip-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .tooltip-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .tooltip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tooltip-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .tooltip-category { flex: 1; }
+
+        .tooltip-cat-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tooltip-cat-name .priority-star {
+            color: var(--accent);
+            font-size: 10px;
+        }
+
+        .tooltip-cat-desc {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        .tooltip-points {
+            font-weight: 600;
+            padding-left: 12px;
+        }
+
+        .tooltip-points.high { color: var(--green); }
+        .tooltip-points.medium { color: var(--accent); }
+        .tooltip-points.low { color: var(--muted); }
+
+        .tooltip-total {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .tooltip-total-value { color: var(--green); }
+
+        .listing-details {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .listing-price {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .listing-why {
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .listing-why strong { color: var(--green); }
+
+        .tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            padding: 4px 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .tag.good {
+            color: var(--green);
+            background: var(--green-soft);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading p { color: var(--muted); }
+
+        .reset-btn {
+            margin-top: 32px;
+            text-align: center;
+        }
+
+        .reset-btn button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 14px;
+            cursor: pointer;
+            padding: 8px 16px;
+        }
+
+        .reset-btn button:hover { color: var(--text); }
+
+        .hint {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .input-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing" id="landing">
+        <main class="landing-hero">
+            <div class="logo">NestEgg</div>
+            <h1>Rentals in the Netherlands,<br>ranked for you.</h1>
+            <p>We score listings based on what you actually care about. Stop doom-scrolling. Find your nest egg.</p>
+            <button class="cta-btn" onclick="startApp()">Get started</button>
+            <div class="landing-note">30 seconds. No signup.</div>
+        </main>
+    </div>
+
+    <!-- App -->
+    <div class="app" id="app">
+        <div class="app-header">
+            <div class="app-logo">NestEgg</div>
+            <button class="back-btn" onclick="backToLanding()">Back</button>
+        </div>
+
+        <div class="progress" id="progress">
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+        </div>
+
+        <div id="questions">
+            <!-- Q1: Living situation -->
+            <div class="question active" data-step="0">
+                <h1>Who's moving in?</h1>
+                <p>This helps us find places with enough space.</p>
+                <div class="options" data-key="who">
+                    <div class="option" data-value="solo" data-people="1" data-bedrooms="1">
+                        <div class="option-text">
+                            <div class="option-title">Just me</div>
+                            <div class="option-desc">1 bedroom</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="couple" data-people="2" data-bedrooms="1">
+                        <div class="option-text">
+                            <div class="option-title">Me + partner</div>
+                            <div class="option-desc">1 bedroom, shared</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="friends" data-people="2" data-bedrooms="2">
+                        <div class="option-text">
+                            <div class="option-title">Me + roommate</div>
+                            <div class="option-desc">2 bedrooms</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="family3" data-people="3" data-bedrooms="2">
+                        <div class="option-text">
+                            <div class="option-title">Small family</div>
+                            <div class="option-desc">2+ bedrooms</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="family4" data-people="4" data-bedrooms="3">
+                        <div class="option-text">
+                            <div class="option-title">Larger family</div>
+                            <div class="option-desc">3+ bedrooms</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q2: Location & Budget -->
+            <div class="question" data-step="1">
+                <h1>Where and how much?</h1>
+                <p>Pick a city and set your monthly limit.</p>
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label>City</label>
+                            <select id="city">
+                                <option value="amsterdam">Amsterdam</option>
+                                <option value="rotterdam">Rotterdam</option>
+                                <option value="den-haag">Den Haag</option>
+                                <option value="utrecht">Utrecht</option>
+                                <option value="eindhoven">Eindhoven</option>
+                                <option value="haarlem" selected>Haarlem</option>
+                                <option value="leiden">Leiden</option>
+                                <option value="delft">Delft</option>
+                                <option value="groningen">Groningen</option>
+                                <option value="almere">Almere</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label>Monthly budget (€)</label>
+                            <input type="number" id="budget" value="2000" placeholder="2000">
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Q3: Property type -->
+            <div class="question" data-step="2">
+                <h1>Apartment or house?</h1>
+                <p>Or both, if you're open to it.</p>
+                <div class="options" data-key="type">
+                    <div class="option" data-value="apartment">
+                        <div class="option-text">
+                            <div class="option-title">Apartment</div>
+                            <div class="option-desc">Flat or apartment building</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="house">
+                        <div class="option-text">
+                            <div class="option-title">House</div>
+                            <div class="option-desc">Standalone or row house</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="all">
+                        <div class="option-text">
+                            <div class="option-title">Either</div>
+                            <div class="option-desc">Show me everything</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q4: Priorities -->
+            <div class="question" data-step="3">
+                <h1>What matters most?</h1>
+                <p>Pick up to 3. These get extra weight in the ranking.</p>
+                <div class="options multi" data-key="priorities" data-max="3">
+                    <div class="option" data-value="value">
+                        <div class="option-text">
+                            <div class="option-title">Value for money</div>
+                            <div class="option-desc">More m² per euro</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="space">
+                        <div class="option-text">
+                            <div class="option-title">Space</div>
+                            <div class="option-desc">Bigger is better</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="energy">
+                        <div class="option-text">
+                            <div class="option-title">Energy label</div>
+                            <div class="option-desc">Lower bills, better insulation</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="budget">
+                        <div class="option-text">
+                            <div class="option-title">Under budget</div>
+                            <div class="option-desc">Leave room to spare</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                </div>
+                <p class="hint">You can skip this if you don't have specific priorities.</p>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Q5: Must-haves -->
+            <div class="question" data-step="4">
+                <h1>Dealbreakers?</h1>
+                <p>We'll filter out anything that doesn't have these.</p>
+                <div class="options multi" data-key="musthaves">
+                    <div class="option" data-value="balcony">
+                        <div class="option-text">
+                            <div class="option-title">Balcony</div>
+                            <div class="option-desc">Any outdoor space</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="garden">
+                        <div class="option-text">
+                            <div class="option-title">Garden</div>
+                            <div class="option-desc">Private outdoor area</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                    <div class="option" data-value="energyA">
+                        <div class="option-text">
+                            <div class="option-title">Energy label A+</div>
+                            <div class="option-desc">Only efficient homes</div>
+                        </div>
+                        <div class="option-check"></div>
+                    </div>
+                </div>
+                <p class="hint">Leave empty if you're flexible on these.</p>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn btn-primary" onclick="search()">Find rentals</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="results" style="display: none;"></div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let answers = {
+            who: null,
+            people: 2,
+            bedrooms: 1,
+            city: 'haarlem',
+            budget: 2000,
+            type: null,
+            priorities: [],
+            musthaves: []
+        };
+
+        const ENERGY = { 'A++++': 10, 'A+++': 9, 'A++': 8, 'A+': 7, 'A': 6, 'B': 5, 'C': 4, 'D': 3, 'E': 2, 'F': 1, 'G': 0 };
+
+        function startApp() {
+            document.getElementById('landing').classList.add('hidden');
+            document.getElementById('app').classList.add('active');
+        }
+
+        function backToLanding() {
+            document.getElementById('app').classList.remove('active');
+            document.getElementById('landing').classList.remove('hidden');
+            reset();
+        }
+
+        // Option selection
+        document.querySelectorAll('.options').forEach(group => {
+            const isMulti = group.classList.contains('multi');
+            const key = group.dataset.key;
+            const max = parseInt(group.dataset.max) || 999;
+
+            group.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const value = opt.dataset.value;
+
+                    if (isMulti) {
+                        if (opt.classList.contains('selected')) {
+                            opt.classList.remove('selected');
+                            answers[key] = answers[key].filter(v => v !== value);
+                        } else if (answers[key].length < max) {
+                            opt.classList.add('selected');
+                            answers[key].push(value);
+                        }
+                    } else {
+                        group.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        answers[key] = value;
+
+                        if (opt.dataset.people) answers.people = parseInt(opt.dataset.people);
+                        if (opt.dataset.bedrooms) answers.bedrooms = parseInt(opt.dataset.bedrooms);
+
+                        setTimeout(() => nextStep(), 300);
+                    }
+                });
+            });
+        });
+
+        function updateProgress() {
+            document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+                dot.classList.remove('active', 'done');
+                if (i < currentStep) dot.classList.add('done');
+                if (i === currentStep) dot.classList.add('active');
+            });
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.question').forEach((q, i) => {
+                q.classList.remove('active');
+                if (i === step) q.classList.add('active');
+            });
+            currentStep = step;
+            updateProgress();
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                if (currentStep === 1) {
+                    answers.city = document.getElementById('city').value;
+                    answers.budget = parseInt(document.getElementById('budget').value) || 2000;
+                }
+                showStep(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) showStep(currentStep - 1);
+        }
+
+        function getMinBedrooms() { return answers.bedrooms; }
+
+        function getMinArea() {
+            const p = answers.people;
+            if (p <= 1) return 30;
+            if (p <= 2) return 45;
+            if (p <= 3) return 60;
+            return 75;
+        }
+
+        function scoreListing(l) {
+            const priorities = answers.priorities;
+            const people = answers.people;
+            const budget = answers.budget;
+
+            const price = l.price || 0;
+            const area = l.living_area || 1;
+            const ppm = price / area;
+            const spp = area / people;
+
+            let score = 0;
+            let reasons = [];
+            let breakdown = {};
+
+            const hasValue = priorities.includes('value');
+            const hasSpace = priorities.includes('space');
+            const hasEnergy = priorities.includes('energy');
+            const hasOutdoor = priorities.includes('outdoor');
+            const hasBudget = priorities.includes('budget');
+
+            const valueScore = Math.max(0, (40 - ppm) * 2);
+            const valuePoints = Math.round(valueScore * (hasValue ? 2 : 1));
+            score += valuePoints;
+            breakdown.value = { points: valuePoints, detail: `€${Math.round(ppm)}/m²`, priority: hasValue };
+            if (hasValue && ppm < 25) reasons.push(`€${Math.round(ppm)}/m²`);
+
+            const spaceScore = Math.min(50, spp * 1.5);
+            const spacePoints = Math.round(spaceScore * (hasSpace ? 2 : 1));
+            score += spacePoints;
+            breakdown.space = { points: spacePoints, detail: `${Math.round(spp)}m²/person`, priority: hasSpace };
+            if (hasSpace && spp >= 30) reasons.push(`${Math.round(spp)}m²/person`);
+
+            const energyVal = ENERGY[l.energy_label] ?? 3;
+            const energyScore = energyVal * 5;
+            const energyPoints = Math.round(energyScore * (hasEnergy ? 2 : 1));
+            score += energyPoints;
+            breakdown.energy = { points: energyPoints, detail: l.energy_label || 'Unknown', priority: hasEnergy };
+            if (hasEnergy && energyVal >= 6) reasons.push(`Label ${l.energy_label}`);
+
+            let outdoorScore = 0, outdoorDetail = 'None';
+            if (l.has_garden) { outdoorScore = 40; outdoorDetail = 'Garden'; if (hasOutdoor) reasons.push('Garden'); }
+            else if (l.has_balcony) { outdoorScore = 20; outdoorDetail = 'Balcony'; if (hasOutdoor) reasons.push('Balcony'); }
+            const outdoorPoints = Math.round(outdoorScore * (hasOutdoor ? 2 : 1));
+            score += outdoorPoints;
+            breakdown.outdoor = { points: outdoorPoints, detail: outdoorDetail, priority: hasOutdoor };
+
+            const budgetLeft = Math.max(0, budget - price);
+            const budgetScore = (budgetLeft / budget) * 40;
+            const budgetPoints = Math.round(budgetScore * (hasBudget ? 2 : 1));
+            score += budgetPoints;
+            breakdown.budget = { points: budgetPoints, detail: `€${budgetLeft} left`, priority: hasBudget };
+            if (hasBudget && budgetLeft > 200) reasons.push(`€${budgetLeft} saved`);
+
+            return { score: Math.round(score), reasons, breakdown };
+        }
+
+        function filterListing(l) {
+            const musts = answers.musthaves;
+            if (musts.includes('balcony') && !l.has_balcony && !l.has_garden) return false;
+            if (musts.includes('garden') && !l.has_garden) return false;
+            if (musts.includes('energyA') && (!l.energy_label || !l.energy_label.startsWith('A'))) return false;
+            return true;
+        }
+
+        function renderResults(listings) {
+            const city = answers.city.charAt(0).toUpperCase() + answers.city.slice(1).replace('-', ' ');
+
+            if (listings.length === 0) {
+                document.getElementById('results').innerHTML = `
+                    <div class="results-header">
+                        <h1>No matches found</h1>
+                        <p class="results-summary">We couldn't find rentals matching your criteria in ${city}.</p>
+                    </div>
+                    <div class="reset-btn"><button onclick="reset()">Try again</button></div>
+                `;
+                document.getElementById('questions').style.display = 'none';
+                document.getElementById('progress').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+                return;
+            }
+
+            let html = `
+                <div class="results-header">
+                    <h1>Results in ${city}</h1>
+                    <p class="results-summary"><span>${listings.length}</span> places, ranked for you</p>
+                </div>
+                <div class="listings">
+            `;
+
+            listings.forEach(l => {
+                const ppm = l.price && l.living_area ? Math.round(l.price / l.living_area) : 0;
+
+                const tags = [];
+                if (l.energy_label && ENERGY[l.energy_label] >= 6) tags.push(`<span class="tag good">${l.energy_label}</span>`);
+                if (l.has_garden) tags.push('<span class="tag good">Garden</span>');
+                else if (l.has_balcony) tags.push('<span class="tag">Balcony</span>');
+
+                const title = l.url ? `<a href="${l.url}" target="_blank">${l.title}</a>` : l.title;
+                const why = l.reasons?.length ? `<div class="listing-why"><strong>Match:</strong> ${l.reasons.join(' · ')}</div>` : '';
+
+                const maxScore = listings[0]?.score || l.score;
+                const pct = (l.score / maxScore) * 100;
+                let scoreLabel, scoreClass;
+                if (pct >= 90) { scoreLabel = 'Excellent'; scoreClass = 'excellent'; }
+                else if (pct >= 75) { scoreLabel = 'Great'; scoreClass = 'great'; }
+                else if (pct >= 60) { scoreLabel = 'Good'; scoreClass = ''; }
+                else { scoreLabel = 'Fair'; scoreClass = ''; }
+
+                const b = l.breakdown || {};
+                const getClass = (pts) => pts >= 40 ? 'high' : pts >= 20 ? 'medium' : 'low';
+                const star = '<span class="priority-star">★</span>';
+
+                const tooltip = `
+                    <div class="score-tooltip">
+                        <div class="tooltip-header">
+                            <div class="tooltip-title">How this score works</div>
+                            <div class="tooltip-subtitle">Each category earns points. Your priorities (★) count double.</div>
+                        </div>
+                        <div class="tooltip-row">
+                            <div class="tooltip-category">
+                                <div class="tooltip-cat-name">${b.value?.priority ? star : ''}Value</div>
+                                <div class="tooltip-cat-desc">Lower price per m² = more points (${b.value?.detail})</div>
+                            </div>
+                            <span class="tooltip-points ${getClass(b.value?.points || 0)}">+${b.value?.points || 0}</span>
+                        </div>
+                        <div class="tooltip-row">
+                            <div class="tooltip-category">
+                                <div class="tooltip-cat-name">${b.space?.priority ? star : ''}Space</div>
+                                <div class="tooltip-cat-desc">More m² per person = more points (${b.space?.detail})</div>
+                            </div>
+                            <span class="tooltip-points ${getClass(b.space?.points || 0)}">+${b.space?.points || 0}</span>
+                        </div>
+                        <div class="tooltip-row">
+                            <div class="tooltip-category">
+                                <div class="tooltip-cat-name">${b.energy?.priority ? star : ''}Energy</div>
+                                <div class="tooltip-cat-desc">Better energy label = more points (${b.energy?.detail})</div>
+                            </div>
+                            <span class="tooltip-points ${getClass(b.energy?.points || 0)}">+${b.energy?.points || 0}</span>
+                        </div>
+                        <div class="tooltip-row">
+                            <div class="tooltip-category">
+                                <div class="tooltip-cat-name">${b.outdoor?.priority ? star : ''}Outdoor</div>
+                                <div class="tooltip-cat-desc">Garden or balcony = bonus points (${b.outdoor?.detail})</div>
+                            </div>
+                            <span class="tooltip-points ${getClass(b.outdoor?.points || 0)}">+${b.outdoor?.points || 0}</span>
+                        </div>
+                        <div class="tooltip-row">
+                            <div class="tooltip-category">
+                                <div class="tooltip-cat-name">${b.budget?.priority ? star : ''}Budget</div>
+                                <div class="tooltip-cat-desc">Further under budget = more points (${b.budget?.detail})</div>
+                            </div>
+                            <span class="tooltip-points ${getClass(b.budget?.points || 0)}">+${b.budget?.points || 0}</span>
+                        </div>
+                        <div class="tooltip-total">
+                            <span>Total</span>
+                            <span class="tooltip-total-value">${l.score} pts</span>
+                        </div>
+                    </div>
+                `;
+
+                html += `
+                    <article class="listing">
+                        <div class="listing-top">
+                            <div class="listing-title">${title}</div>
+                            <div class="listing-score">
+                                <div class="score-number ${scoreClass}">${l.score}</div>
+                                <div class="score-label">${scoreLabel}</div>
+                                ${tooltip}
+                            </div>
+                        </div>
+                        <div class="listing-details">
+                            <span class="listing-price">€${l.price?.toLocaleString()}/mo</span>
+                            <span>${l.living_area}m²</span>
+                            <span>${l.bedrooms} bed</span>
+                            <span>€${ppm}/m²</span>
+                        </div>
+                        ${why}
+                        ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
+                    </article>
+                `;
+            });
+
+            html += `</div><div class="reset-btn"><button onclick="reset()">New search</button></div>`;
+
+            document.getElementById('questions').style.display = 'none';
+            document.getElementById('progress').style.display = 'none';
+            document.getElementById('results').innerHTML = html;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function showLoading() {
+            document.getElementById('questions').style.display = 'none';
+            document.getElementById('progress').style.display = 'none';
+            document.getElementById('results').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Finding rentals in ${answers.city}...</p>
+                </div>
+            `;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function reset() {
+            answers = { who: null, people: 2, bedrooms: 1, city: 'haarlem', budget: 2000, type: null, priorities: [], musthaves: [] };
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('questions').style.display = 'block';
+            document.getElementById('progress').style.display = 'flex';
+            showStep(0);
+        }
+
+        async function search() {
+            showLoading();
+
+            const params = {
+                city: answers.city,
+                maxPrice: answers.budget,
+                minBedrooms: getMinBedrooms(),
+                minArea: getMinArea(),
+                propertyType: answers.type || 'all'
+            };
+
+            try {
+                const res = await fetch('/.netlify/functions/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(params)
+                });
+
+                const data = await res.json();
+                let listings = data.listings || [];
+
+                listings = listings.filter(filterListing);
+                listings.forEach(l => {
+                    const { score, reasons, breakdown } = scoreListing(l);
+                    l.score = score;
+                    l.reasons = reasons;
+                    l.breakdown = breakdown;
+                });
+
+                listings.sort((a, b) => b.score - a.score);
+                renderResults(listings.slice(0, 20));
+            } catch (err) {
+                console.error(err);
+                renderResults([]);
+            }
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
