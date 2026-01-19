@@ -317,9 +317,21 @@
         /* Results */
         .results-header { margin-bottom: 24px; }
 
+        .results-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
         .results-header h1 {
             font-size: 24px;
             margin-bottom: 4px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
         }
 
         .results-summary {
@@ -563,6 +575,8 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .loading p { color: var(--muted); }
+        .loading-city { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+        .loading-tip { font-size: 14px; transition: opacity 0.3s; }
 
         .reset-btn {
             margin-top: 32px;
@@ -671,16 +685,39 @@
                         <div class="input-field">
                             <label>City</label>
                             <select id="city">
-                                <option value="amsterdam">Amsterdam</option>
-                                <option value="rotterdam">Rotterdam</option>
-                                <option value="den-haag">Den Haag</option>
-                                <option value="utrecht">Utrecht</option>
-                                <option value="eindhoven">Eindhoven</option>
-                                <option value="haarlem" selected>Haarlem</option>
-                                <option value="leiden">Leiden</option>
-                                <option value="delft">Delft</option>
-                                <option value="groningen">Groningen</option>
-                                <option value="almere">Almere</option>
+                                <optgroup label="Randstad">
+                                    <option value="amsterdam">Amsterdam</option>
+                                    <option value="rotterdam">Rotterdam</option>
+                                    <option value="den-haag">Den Haag</option>
+                                    <option value="utrecht">Utrecht</option>
+                                    <option value="haarlem" selected>Haarlem</option>
+                                    <option value="leiden">Leiden</option>
+                                    <option value="delft">Delft</option>
+                                    <option value="almere">Almere</option>
+                                    <option value="amstelveen">Amstelveen</option>
+                                    <option value="hilversum">Hilversum</option>
+                                    <option value="dordrecht">Dordrecht</option>
+                                    <option value="zaandam">Zaandam</option>
+                                    <option value="hoofddorp">Hoofddorp</option>
+                                </optgroup>
+                                <optgroup label="Noord-Brabant">
+                                    <option value="eindhoven">Eindhoven</option>
+                                    <option value="tilburg">Tilburg</option>
+                                    <option value="breda">Breda</option>
+                                    <option value="s-hertogenbosch">'s-Hertogenbosch</option>
+                                </optgroup>
+                                <optgroup label="Noord">
+                                    <option value="groningen">Groningen</option>
+                                    <option value="leeuwarden">Leeuwarden</option>
+                                    <option value="zwolle">Zwolle</option>
+                                    <option value="enschede">Enschede</option>
+                                </optgroup>
+                                <optgroup label="Zuid">
+                                    <option value="maastricht">Maastricht</option>
+                                    <option value="nijmegen">Nijmegen</option>
+                                    <option value="arnhem">Arnhem</option>
+                                    <option value="apeldoorn">Apeldoorn</option>
+                                </optgroup>
                             </select>
                         </div>
                         <div class="input-field">
@@ -967,6 +1004,7 @@
         }
 
         function renderResults(listings) {
+            hideLoading();
             const city = answers.city.charAt(0).toUpperCase() + answers.city.slice(1).replace('-', ' ');
 
             if (listings.length === 0) {
@@ -985,8 +1023,13 @@
 
             let html = `
                 <div class="results-header">
-                    <h1>Results in ${city}</h1>
-                    <p class="results-summary"><span>${listings.length}</span> places, ranked for you</p>
+                    <div class="results-title-row">
+                        <div>
+                            <h1>Results in ${city}</h1>
+                            <p class="results-summary"><span>${listings.length}</span> places, ranked for you</p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="editSearch()">Edit search</button>
+                    </div>
                 </div>
                 <div class="listings">
             `;
@@ -1092,26 +1135,59 @@
             document.getElementById('results').style.display = 'block';
         }
 
+        const loadingTips = [
+            "Searching available listings...",
+            "Checking prices and sizes...",
+            "Calculating your personalized scores...",
+            "Finding the best matches...",
+            "Almost there..."
+        ];
+        let tipIndex = 0;
+        let tipInterval;
+
         function showLoading() {
             document.getElementById('questions').style.display = 'none';
             document.getElementById('progress').style.display = 'none';
+            const cityName = answers.city.charAt(0).toUpperCase() + answers.city.slice(1).replace('-', ' ');
             document.getElementById('results').innerHTML = `
                 <div class="loading">
                     <div class="spinner"></div>
-                    <p>Finding rentals in ${answers.city}...</p>
+                    <p class="loading-city">Finding rentals in ${cityName}</p>
+                    <p class="loading-tip">${loadingTips[0]}</p>
                 </div>
             `;
             document.getElementById('results').style.display = 'block';
+
+            tipIndex = 0;
+            tipInterval = setInterval(() => {
+                tipIndex = (tipIndex + 1) % loadingTips.length;
+                const tipEl = document.querySelector('.loading-tip');
+                if (tipEl) tipEl.textContent = loadingTips[tipIndex];
+            }, 2000);
+        }
+
+        function hideLoading() {
+            if (tipInterval) clearInterval(tipInterval);
         }
 
         function reset() {
             answers = { who: null, people: 2, bedrooms: 1, city: 'haarlem', budget: 2000, type: null, priorities: [], musthaves: [] };
             document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            document.getElementById('city').value = 'haarlem';
+            document.getElementById('budget').value = '2000';
             document.getElementById('results').style.display = 'none';
             document.getElementById('results').innerHTML = '';
             document.getElementById('questions').style.display = 'block';
             document.getElementById('progress').style.display = 'flex';
             showStep(0);
+        }
+
+        function editSearch() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('questions').style.display = 'block';
+            document.getElementById('progress').style.display = 'flex';
+            showStep(4); // Go to last step so they can review and search again
         }
 
         async function search() {
@@ -1126,7 +1202,7 @@
             };
 
             try {
-                const res = await fetch('/.netlify/functions/search', {
+                const res = await fetch('/api/search', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(params)
